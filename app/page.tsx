@@ -260,7 +260,7 @@ const ui = {
 };
 
 export default function Home() {
-  const [lang, setLang] = useState<Lang>("bn");
+  const [lang, setLang] = useState<Lang>("en");
   const [dark, setDark] = useState(false);
   const [stage, setStage] = useState(0);
   const [quote, setQuote] = useState(0);
@@ -284,7 +284,7 @@ export default function Home() {
   const t = (x: L) => x[lang];
 
   useEffect(() => {
-    const savedLang = localStorage.getItem("sofolota-lang");
+    const savedLang = localStorage.getItem("sofolota-lang-v2");
     if (savedLang === "en" || savedLang === "bn") setLang(savedLang);
     const savedTheme = localStorage.getItem("sofolota-theme");
     if (savedTheme === "dark") setDark(true);
@@ -305,7 +305,7 @@ export default function Home() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    localStorage.setItem("sofolota-lang", lang);
+    localStorage.setItem("sofolota-lang-v2", lang);
   }, [lang]);
 
   useEffect(() => {

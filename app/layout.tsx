@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "বীজ থেকে ফুল — সফলতার পথে | From Seed to Flower",
+  title: "From Seed to Flower — The Path to Success",
   description:
-    "সফলতা আসার আগে কিছু ব্যর্থতা থাকবেই। বীজ থেকে ফুল পর্যন্ত বৃদ্ধির যাত্রা — সত্যিকারের ব্যর্থতা-থেকে-সফলতার গল্প, শিক্ষা ও প্রতিদিনের অভ্যাস। Before success, there will be some failures.",
+    "Before success, there will be some failures. The journey from seed to flower — true failure-to-success stories, lessons and daily habits.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="bn">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );
