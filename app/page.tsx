@@ -184,6 +184,15 @@ const faqs: { q: L; a: L }[] = [
 
 const ui = {
   brand: { bn: "বীজ থেকে ফুল", en: "Seed to Flower" },
+  brandSub: { bn: "সফলতার পথে", en: "The Path to Success" },
+  menu: { bn: "মেনু", en: "Menu" },
+  closeMenu: { bn: "মেনু বন্ধ করো", en: "Close menu" },
+  backTop: { bn: "উপরে যাও", en: "Back to top" },
+  skip: { bn: "মূল অংশে যাও", en: "Skip to content" },
+  footAuthor: { bn: "তৈরি করেছেন", en: "Created by" },
+  footAuthorRole: { bn: "ওয়েব ডেভেলপার · আধুনিক ওয়েবসাইট বানাই AI দিয়ে", en: "Web developer · Building modern websites with AI" },
+  footConnect: { bn: "যোগাযোগ", en: "Connect" },
+  footRights: { bn: "সর্বস্বত্ব সংরক্ষিত।", en: "All rights reserved." },
   nav: [
     { href: "#journey", label: { bn: "যাত্রা", en: "Journey" } },
     { href: "#stories", label: { bn: "সত্যি গল্প", en: "True Stories" } },
@@ -270,6 +279,10 @@ export default function Home() {
   const [artQuery, setArtQuery] = useState("");
   const [artShown, setArtShown] = useState(12);
   const [openArt, setOpenArt] = useState<number | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [showTop, setShowTop] = useState(false);
+  const [active, setActive] = useState("top");
   const readerRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => { readerRef.current?.scrollTo({ top: 0 }); }, [openArt]);
   const filteredArts = useMemo(() => {
@@ -325,6 +338,31 @@ export default function Home() {
     return () => obs.disconnect();
   }, []);
 
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      setShowTop(window.scrollY > 600);
+      const ids = ["top", ...ui.nav.map((n) => n.href.slice(1))];
+      let current = "top";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 120) current = id;
+      }
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    const onResize = () => { if (window.innerWidth >= 1024) setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("resize", onResize); };
+  }, []);
+
   const toggleHabit = (i: number) => {
     const next = done.map((d, j) => (j === i ? !d : d));
     setDone(next);
@@ -342,24 +380,48 @@ export default function Home() {
 
   return (
     <div ref={rootRef}>
-      <header>
+      <a className="skip-link" href="#main">{t(ui.skip)}</a>
+      <header className={scrolled ? "scrolled" : ""}>
         <div className="wrap nav">
-          <a className="logo" href="#top"><span className="mark">🌼</span>{t(ui.brand)}</a>
-          <nav className="navlinks">
-            {ui.nav.map((n) => <a key={n.href} href={n.href}>{t(n.label)}</a>)}
+          <a className="logo" href="#top" onClick={() => setMenuOpen(false)} aria-label={t(ui.brand)}>
+            <span className="mark" aria-hidden="true">🌼</span>
+            <span className="logo-text">{t(ui.brand)}<small>{t(ui.brandSub)}</small></span>
+          </a>
+          <nav className="navlinks" aria-label="Primary">
+            {ui.nav.map((n) => (
+              <a key={n.href} href={n.href} className={active === n.href.slice(1) ? "active" : ""}
+                aria-current={active === n.href.slice(1) ? "true" : undefined}>{t(n.label)}</a>
+            ))}
           </nav>
           <div className="controls">
-            <button className="pill" onClick={() => setLang(lang === "bn" ? "en" : "bn")} aria-label="Language">
-              {lang === "bn" ? "EN" : "বাংলা"}
-            </button>
-            <button className="pill" onClick={() => setDark(!dark)} aria-label="Theme">
+            <div className="lang-toggle" role="group" aria-label="Language / ভাষা">
+              <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")} aria-pressed={lang === "en"}>EN</button>
+              <button className={lang === "bn" ? "on" : ""} onClick={() => setLang("bn")} aria-pressed={lang === "bn"}>বাংলা</button>
+            </div>
+            <button className="pill icon-btn" onClick={() => setDark(!dark)}
+              aria-label={dark ? "Light theme" : "Dark theme"} aria-pressed={dark} title={dark ? "Light" : "Dark"}>
               {dark ? "☀️" : "🌙"}
+            </button>
+            <button className={`hamburger ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(!menuOpen)}
+              aria-expanded={menuOpen} aria-controls="mobile-menu"
+              aria-label={menuOpen ? t(ui.closeMenu) : t(ui.menu)}>
+              <span /><span /><span />
             </button>
           </div>
         </div>
+        <nav id="mobile-menu" className={`mobile-menu ${menuOpen ? "open" : ""}`} aria-label="Mobile" aria-hidden={!menuOpen}>
+          <div className="wrap mobile-menu-inner">
+            {ui.nav.map((n) => (
+              <a key={n.href} href={n.href} className={active === n.href.slice(1) ? "active" : ""}
+                tabIndex={menuOpen ? 0 : -1} onClick={() => setMenuOpen(false)}>
+                <span>{t(n.label)}</span><span aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+        </nav>
       </header>
 
-      <main id="top">
+      <main id="main"><div id="top" />
         <section className="hero">
           <div className="wrap hero-grid">
             <div>
@@ -613,8 +675,11 @@ export default function Home() {
       <footer>
         <div className="wrap foot-grid">
           <div>
-            <h3>🌼 {t(ui.brand)}</h3>
+            <a className="foot-logo" href="#top"><span className="mark" aria-hidden="true">🌼</span>
+              <span>{t(ui.brand)}<small>{t(ui.brandSub)}</small></span></a>
             <p>{t(ui.footAbout)}</p>
+            <p className="foot-author">{t(ui.footAuthor)} <strong>Isahak Ali</strong><br />
+              <span>{t(ui.footAuthorRole)}</span></p>
           </div>
           <div>
             <h3>{t(ui.footExplore)}</h3>
@@ -626,9 +691,21 @@ export default function Home() {
               <a key={i} href="#journey" onClick={() => setStage(i)}>{st.icon} {t(st.name)} — {t(st.tag)}</a>
             ))}
           </div>
+          <div>
+            <h3>{t(ui.footConnect)}</h3>
+            <a href="https://github.com/isahakdev" target="_blank" rel="noreferrer">GitHub — isahakdev ↗</a>
+            <a href="https://www.linkedin.com/in/md-isahak-ali" target="_blank" rel="noreferrer">LinkedIn — Md Isahak Ali ↗</a>
+            <a href="mailto:mdisahakali354@gmail.com">mdisahakali354@gmail.com</a>
+          </div>
         </div>
-        <div className="wrap foot-bottom">{t(ui.footBottom)}</div>
+        <div className="wrap foot-bottom">
+          <span>{t(ui.footBottom)}</span>
+          <span>© {new Date().getFullYear()} Isahak Ali. {t(ui.footRights)}</span>
+        </div>
       </footer>
+
+      <button className={`back-top ${showTop ? "show" : ""}`} aria-label={t(ui.backTop)} title={t(ui.backTop)}
+        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑</button>
     </div>
   );
 }

@@ -4,7 +4,7 @@ Interactive growth-journey website inspired by a daisy photo and the Bengali lin
 "সফলতা আসার আগে কিছু ব্যর্থতা থাকবেই" (Before success, there will be some failures).
 
 - Stages: বীজ (seed = failure) → অঙ্কুর (sprout = effort) → কুঁড়ি (bud = patience) → ফুল (flower = success)
-- Full Bengali/English toggle (Bengali default), light/dark theme toggle, phone-first
+- Full English/Bengali toggle (English first), light/dark theme toggle, phone-first
 - Interactive stage timeline, verified failure-to-success stories, growth-mindset lessons,
   daily habit checklist (localStorage), sourced quotes carousel, FAQ
 - **Article library: 100 realistic Bengali articles** (added 2026-12-22 per user:
@@ -154,3 +154,16 @@ compressed and embedded as `public/images/*.svg` data-URIs for text-only push.
   node_modules/.next/out removed.
 - Status: still PENDING APPROVAL, proposed repo `sofolotar-pothe`.
   Nothing pushed/deployed.
+
+
+## Update 2026-12-24 (professional navbar & footer)
+- Sticky professional navbar: logo + title/subtitle, section links with
+  active-section highlighting, EN/বাংলা segmented toggle, light/dark toggle,
+  working mobile hamburger menu (animated, closes on tap/Escape/resize),
+  shadow on scroll, skip-to-content link, smooth scroll with scroll offset.
+- Professional footer: author credit (Isahak Ali), explore/stages links,
+  GitHub/LinkedIn/email connect links (no WhatsApp), copyright line.
+- Back-to-top button, focus-visible outlines, phone-first spacing polish.
+- English-first UI with Bengali toggle kept; article bodies remain Bengali;
+  content and real photos unchanged. Static export, basePath
+  `/sofolotar-pothe`, deployed to GitHub Pages (gh-pages).
