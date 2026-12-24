@@ -435,7 +435,7 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-photo">
-              <img src={img("flower")} alt={lang === "bn" ? "সবুজ ঘাসে ফোটা সাদা ডেইজি ফুল" : "A white daisy blooming in green grass"} />
+              <img src={img("flower")} width={1000} height={750} fetchPriority="high" alt={lang === "bn" ? "সবুজ ঘাসে ফোটা সাদা ডেইজি ফুল" : "A white daisy blooming in green grass"} />
               <div className="hero-badge">{t(ui.heroBadge)}</div>
             </div>
           </div>
@@ -461,10 +461,10 @@ export default function Home() {
               ))}
             </div>
             <div className="stage-panel" key={stage}>
-              <img src={img(s.img)} alt={t(s.name)} />
+              <img src={img(s.img)} width={1000} height={750} alt={t(s.name)} />
               <div className="stage-body">
                 <div className="tag">{t(s.tag)}</div>
-                <h3 style={{ fontSize: "1.55rem", marginTop: 6 }}>{s.icon} {t(s.title)}</h3>
+                <h3>{s.icon} {t(s.title)}</h3>
                 <p>{t(s.body)}</p>
                 <ul>{s.points.map((p, i) => <li key={i}>{t(p)}</li>)}</ul>
               </div>
@@ -593,7 +593,7 @@ export default function Home() {
                   ))}
                 </div>
                 {artShown < filteredArts.length && (
-                  <div className="center" style={{ marginTop: 16 }}>
+                  <div className="art-more-wrap">
                     <button className="btn" onClick={() => setArtShown(artShown + 12)}>{t(ui.artMore)}</button>
                   </div>
                 )}
@@ -634,9 +634,9 @@ export default function Home() {
             </div>
             <div className="faq">
               {faqs.map((f, i) => (
-                <div className="faq-item" key={i}>
-                  <button className="faq-q" onClick={() => setOpenFaq(openFaq === i ? null : i)}>
-                    <span>{t(f.q)}</span><span>{openFaq === i ? "−" : "+"}</span>
+                <div className={`faq-item ${openFaq === i ? "open" : ""}`} key={i}>
+                  <button className="faq-q" aria-expanded={openFaq === i} onClick={() => setOpenFaq(openFaq === i ? null : i)}>
+                    <span>{t(f.q)}</span><span className="faq-sign" aria-hidden="true">+</span>
                   </button>
                   {openFaq === i && <div className="faq-a">{t(f.a)}</div>}
                 </div>
