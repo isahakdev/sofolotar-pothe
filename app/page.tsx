@@ -296,11 +296,13 @@ export default function Home() {
   const catOf = (id: string) => articleCategories.find((c) => c.id === id);
   const t = (x: L) => x[lang];
 
+  const [themeReady, setThemeReady] = useState(false);
   useEffect(() => {
     const savedLang = localStorage.getItem("sofolota-lang-v2");
     if (savedLang === "en" || savedLang === "bn") setLang(savedLang);
-    const savedTheme = localStorage.getItem("sofolota-theme");
-    if (savedTheme === "dark") setDark(true);
+    // The pre-paint script in layout already resolved saved/system theme.
+    setDark(document.documentElement.dataset.theme === "dark");
+    setThemeReady(true);
     try {
       const raw = localStorage.getItem("sofolota-habits");
       if (raw) {
@@ -312,9 +314,23 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
+    if (!themeReady) return;
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     localStorage.setItem("sofolota-theme", dark ? "dark" : "light");
-  }, [dark]);
+  }, [dark, themeReady]);
+
+  // Article reader: lock page scroll and close with Escape.
+  useEffect(() => {
+    if (openArt === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpenArt(null); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [openArt]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -399,8 +415,10 @@ export default function Home() {
               <button className={lang === "bn" ? "on" : ""} onClick={() => setLang("bn")} aria-pressed={lang === "bn"}>বাংলা</button>
             </div>
             <button className="pill icon-btn" onClick={() => setDark(!dark)}
-              aria-label={dark ? "Light theme" : "Dark theme"} aria-pressed={dark} title={dark ? "Light" : "Dark"}>
-              {dark ? "☀️" : "🌙"}
+              aria-label={lang === "bn" ? "ডার্ক / লাইট থিম বদলাও" : "Toggle dark / light theme"}
+              aria-pressed={dark} title={dark ? "Light" : "Dark"}>
+              <span className="theme-moon" aria-hidden="true">🌙</span>
+              <span className="theme-sun" aria-hidden="true">☀️</span>
             </button>
             <button className={`hamburger ${menuOpen ? "open" : ""}`} onClick={() => setMenuOpen(!menuOpen)}
               aria-expanded={menuOpen} aria-controls="mobile-menu"
@@ -619,8 +637,8 @@ export default function Home() {
                 ))}
               </div>
               <div className="car-nav">
-                <button className="pill" onClick={() => setQuote((quote - 1 + quotes.length) % quotes.length)}>←</button>
-                <button className="pill" onClick={() => setQuote((quote + 1) % quotes.length)}>→</button>
+                <button className="pill" aria-label="Previous quote" onClick={() => setQuote((quote - 1 + quotes.length) % quotes.length)}>←</button>
+                <button className="pill" aria-label="Next quote" onClick={() => setQuote((quote + 1) % quotes.length)}>→</button>
               </div>
             </div>
           </div>
@@ -647,7 +665,7 @@ export default function Home() {
       </main>
 
       {currentArt && (
-        <div className="art-overlay" role="dialog" aria-modal="true" onClick={() => setOpenArt(null)}>
+        <div className="art-overlay" role="dialog" aria-modal="true" aria-label={t(currentArt.title)} onClick={() => setOpenArt(null)}>
           <div className="art-reader" ref={readerRef} onClick={(e) => e.stopPropagation()}>
             <button className="pill art-close" onClick={() => setOpenArt(null)}>{t(ui.artClose)}</button>
             <div className="art-meta">
